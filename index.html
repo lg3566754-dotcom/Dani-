@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para ti</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #ffe8ed;
+      color: #3b1520;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .caja {
+      width: 100%;
+      max-width: 430px;
+      background: #fff9fa;
+      border-radius: 22px;
+      padding: 26px 20px;
+      box-shadow: 0 12px 28px rgba(150, 35, 65, 0.12);
+      text-align: center;
+    }
+
+    .paso {
+      display: none;
+    }
+
+    .paso.activo {
+      display: block;
+    }
+
+    h1, h2 {
+      color: #9e193d;
+      margin-bottom: 12px;
+      font-size: 24px;
+    }
+
+    p {
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .boton {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #d6336c;
+      color: #ffffff;
+      margin-top: 8px;
+    }
+
+    .opcion {
+      background: #ffffff;
+      color: #5c1629;
+      border: 2px solid #f4b8c7;
+      text-align: left;
+    }
+
+    .dedicatoria {
+      font-size: 19px;
+      font-weight: 700;
+      color: #a61e4d;
+      margin-bottom: 10px;
+    }
+
+    /* Zona combinada de video + regalo + flechita curva y nubecita "toca aquí" */
+    .escena-final {
+      position: relative;
+      margin-top: 14px;
+      padding-top: 8px;
+    }
+
+    .marco-video {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #1a0b10;
+      box-shadow: 0 8px 20px rgba(130, 25, 55, 0.14);
+    }
+
+    .marco-video iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: none;
+    }
+
+    .marco-video.abierto iframe {
+      display: block;
+    }
+
+    /* Capa del regalo encima del área del video antes de abrir */
+    .tapa-regalo {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(155deg, #fff0f4, #ffd6e0);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      z-index: 2;
+      transition: opacity 0.25s ease;
+    }
+
+    .marco-video.abierto .tapa-regalo {
+      display: none;
+    }
+
+    .regalo-btn {
+      background: linear-gradient(135deg, #e03131, #c2255c);
+      color: #ffffff;
+      font-size: 18px;
+      padding: 15px 22px;
+      border-radius: 16px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(194, 37, 92, 0.28);
+      width: auto;
+      max-width: 92%;
+      margin-top: 0;
+    }
+
+    /* Flechita curva saliendo desde el cuadro del video hacia el regalo con nubecita */
+    .guia-flecha {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+      min-height: 54px;
+    }
+
+    .marco-video.abierto + .guia-flecha {
+      display: none;
+    }
+
+    .nubecita {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: #9e193d;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #f3a6ba;
+      box-shadow: 0 4px 12px rgba(158, 25, 61, 0.12);
+      white-space: nowrap;
+    }
+
+    .flecha-svg {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      overflow: visible;
+    }
+  </style>
+</head>
+<body>
+  <audio id="musica-portada" src="portada.mp3" preload="auto"></audio>
+
+  <div class="caja">
+    <!-- PORTADA -->
+    <div id="paso-0" class="paso activo">
+      <h1>Tengo algo para ti</h1>
+      <p>Responde estas preguntas y al final te espera un detalle.</p>
+      <button class="boton" type="button" onclick="empezar()">Empezar</button>
+    </div>
+
+    <!-- PREGUNTA 1 -->
+    <div id="paso-1" class="paso">
+      <h2>Pregunta 1</h2>
+      <p>¿Cuál es nuestro plan favorito juntos?</p>
+      <button class="boton opcion" type="button" onclick="irPaso(2)">Quedarnos tranquilos hablando</button>
+      <button class="boton opcion" type="button" onclick="irPaso(2)">Salir a comer algo rico</button>
+      <button class="boton opcion" type="button" onclick="irPaso(2)">Cualquier plan mientras estemos juntos</button>
+    </div>
+
+    <!-- PREGUNTA 2 -->
+    <div id="paso-2" class="paso">
+      <h2>Pregunta 2</h2>
+      <p>¿Qué es lo que más te gusta de nosotros?</p>
+      <button class="boton opcion" type="button" onclick="irPaso(3)">La confianza y el cariño</button>
+      <button class="boton opcion" type="button" onclick="irPaso(3)">Las risas y los momentos</button>
+      <button class="boton opcion" type="button" onclick="irPaso(3)">Todo lo que construimos día a día</button>
+    </div>
+
+    <!-- PREGUNTA 3 -->
+    <div id="paso-3" class="paso">
+      <h2>Pregunta 3</h2>
+      <p>¿Lista para ver lo que preparé para ti?</p>
+      <button class="boton opcion" type="button" onclick="irPaso(4)">¡Sí, obvio!</button>
+      <button class="boton opcion" type="button" onclick="irPaso(4)">Ya quiero verlo</button>
+    </div>
+
+    <!-- FINAL CON REGALO, FLECHITA CURVA DESDE EL VIDEO, NUBECITA Y YOUTUBE EMBEBIDO -->
+    <div id="paso-4" class="paso">
+      <p class="dedicatoria">Con mucho amor para ti</p>
+      <p>Tu sorpresa está escondida aquí mismo.</p>
+
+      <div class="escena-final">
+        <div id="marco-video" class="marco-video">
+          <div class="tapa-regalo">
+            <button id="boton-regalo" class="regalo-btn" type="button" onclick="abrirRegalo()">
+              🎁 Abrir regalo
+            </button>
+          </div>
+
+          <iframe
+            id="iframe-youtube"
+            data-src="https://www.youtube.com/embed/NnCdlnn2Nf0?si=7iq7McV8A4SYz-cO&autoplay=1&playsinline=1"
+            title="Video sorpresa"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+          ></iframe>
+        </div>
+
+        <!-- Flechita saliendo desde el cuadro del video con nubecita "toca aquí" -->
+        <div class="guia-flecha" aria-hidden="true">
+          <svg class="flecha-svg" viewBox="0 0 48 48" fill="none">
+            <path
+              d="M10 38 C 12 18, 22 10, 36 8"
+              stroke="#c2255c"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-dasharray="3.5 3.5"
+            />
+            <path
+              d="M30 4 L37.5 8 L32 14.5"
+              stroke="#c2255c"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span class="nubecita">☁️ toca aquí</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const musica = document.getElementById("musica-portada");
+
+    musica.addEventListener("timeupdate", () => {
+      if (musica.duration && musica.currentTime >= musica.duration - 5.2) {
+        musica.pause();
+        musica.currentTime = 0;
+      }
+    });
+
+    function empezar() {
+      musica.play().catch(() => {});
+      irPaso(1);
+    }
+
+    function irPaso(numero) {
+      document.querySelectorAll(".paso").forEach((caja) => {
+        caja.classList.remove("activo");
+      });
+      document.getElementById("paso-" + numero).classList.add("activo");
+    }
+
+    function abrirRegalo() {
+      musica.pause();
+      const marco = document.getElementById("marco-video");
+      const iframe = document.getElementById("iframe-youtube");
+
+      marco.classList.add("abierto");
+      if (!iframe.src) {
+        iframe.src = iframe.getAttribute("data-src");
+      }
+    }
+  </script>
+</body>
+</html>
